@@ -1,69 +1,135 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import type { Resume } from "@/lib/schema";
+import ResumePreview from "@/components/ResumePreview";
+import ScaledPage from "@/components/ScaledPage";
+import { SAMPLE_MASTER_DOC, SAMPLE_JOB_DESCRIPTION } from "@/lib/sample";
+
+type Mode = "quick" | "detailed";
 
 export default function Home() {
+  const [masterDoc, setMasterDoc] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [resume, setResume] = useState<Resume | null>(null);
+  const [dropped, setDropped] = useState<string[]>([]);
+  const [mode, setMode] = useState<Mode | null>(null); // which request is running
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [margin, setMargin] = useState(0.4);
+  const [gen, setGen] = useState(0);
+
+  const busy = mode !== null;
+  const ready = masterDoc.trim() && jobDescription.trim();
+
+  async function generate(m: Mode) {
+    setMode(m);
+    setError("");
+    setNotice("");
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ masterDoc, jobDescription, mode: m }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
+      setResume(data.resume);
+      setDropped(data.dropped);
+      setNotice(data.notice ?? "");
+      setGen((g) => g + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setMode(null);
+    }
+  }
+
+  const box = "w-full rounded border border-gray-300 p-2 text-sm";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="mx-auto grid w-full max-w-[1400px] gap-6 p-6 lg:grid-cols-[22rem_minmax(0,1fr)] print:block print:max-w-none print:p-0">
+      <style>{`@page { size: letter; margin: ${margin}in; }`}</style>
+
+      <section className="space-y-3 print:hidden">
+        <h1 className="text-2xl font-bold">Resume Tailor</h1>
+        <input className={box} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={box} placeholder="Contact line (email · phone · links)" value={contact} onChange={(e) => setContact(e.target.value)} />
+
+        <label className="block text-sm font-semibold">Master document</label>
+        <textarea className={`${box} h-64`} value={masterDoc} onChange={(e) => setMasterDoc(e.target.value)} placeholder="Paste all your experience, projects, skills, courses…" />
+
+        <label className="block text-sm font-semibold">Job description</label>
+        <textarea className={`${box} h-48`} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the job description…" />
+
+        <label className="block text-sm font-semibold">Page margin</label>
+        <select className={box} value={margin} onChange={(e) => setMargin(Number(e.target.value))}>
+          {[0.3, 0.4, 0.5, 0.6, 0.75].map((m) => (
+            <option key={m} value={m}>{m} in</option>
+          ))}
+        </select>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => {
+              setMasterDoc(SAMPLE_MASTER_DOC);
+              setJobDescription(SAMPLE_JOB_DESCRIPTION);
+              setName("Alex Rivera");
+              setContact("alex@example.com · (555) 123-4567 · github.com/alexrivera");
+            }}
+            className="rounded border px-4 py-2"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Load sample
+          </button>
+          <button
+            onClick={() => generate("quick")}
+            disabled={busy || !ready}
+            className="rounded bg-black px-4 py-2 text-white disabled:opacity-40"
           >
-            Documentation
-          </a>
+            {mode === "quick" ? "Generating…" : "Quick generate"}
+          </button>
+          <button
+            onClick={() => generate("detailed")}
+            disabled={busy || !ready}
+            className="rounded bg-black px-4 py-2 text-white disabled:opacity-40"
+          >
+            {mode === "detailed" ? "Thinking…" : "Detailed generate (slower)"}
+          </button>
+          {resume && (
+            <button onClick={() => window.print()} className="rounded border px-4 py-2">
+              Print / Save PDF
+            </button>
+          )}
         </div>
-      </main>
-    </div>
+        <p className="text-xs text-gray-500">
+          Quick reorders your own lines as written. Detailed also rewrites bullets for the job, with checks that block anything not in your master doc.
+        </p>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        {notice && (
+          <p className="rounded border border-blue-300 bg-blue-50 p-2 text-sm">{notice}</p>
+        )}
+        {dropped.length > 0 && (
+          <details className="rounded border border-amber-300 bg-amber-50 p-2 text-sm">
+            <summary>{dropped.length} item(s) removed because they weren&apos;t found in your master doc</summary>
+            <ul className="mt-2 list-disc pl-5">
+              {dropped.map((d, i) => <li key={i}>{d}</li>)}
+            </ul>
+          </details>
+        )}
+      </section>
+
+      <section>
+        {resume ? (
+          <ScaledPage>
+            <ResumePreview key={`${gen}-${margin}`} resume={resume} name={name} contact={contact} margin={margin} />
+          </ScaledPage>
+        ) : (
+          <p className="text-sm text-gray-500 print:hidden">Your resume preview will appear here.</p>
+        )}
+      </section>
+    </main>
   );
 }

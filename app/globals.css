@@ -24,3 +24,17 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media print {
+  .resume-page {
+    padding: 0 !important;
+  }
+  .scaled-outer {
+    width: auto !important;
+    height: auto !important;
+  }
+  .scaled-inner {
+    width: auto !important;
+    transform: none !important;
+  }
+}

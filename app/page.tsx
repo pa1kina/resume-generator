@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Resume } from "@/lib/schema";
 import ResumePreview from "@/components/ResumePreview";
 import ScaledPage from "@/components/ScaledPage";
+import Button from "@/components/Button";
 import { SAMPLE_MASTER_DOC, SAMPLE_JOB_DESCRIPTION } from "@/lib/sample";
 import { FONTS, type BulletKey, type FontKey } from "@/lib/format";
 
@@ -50,14 +51,31 @@ export default function Home() {
     }
   }
 
-  const box = "w-full rounded border border-gray-300 p-2 text-sm";
+  const box = "w-full bg-white rounded border border-gray-300 p-2 text-sm";
 
   return (
-    <main className="mx-auto grid w-full max-w-[1400px] gap-6 p-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_11rem] print:block print:max-w-none print:p-0">
-      {" "}
+    <main
+      className={`mx-auto flex w-full max-w-[1500px] gap-6 p-6 print:block print:max-w-none print:p-0 ${
+        resume
+          ? "min-h-screen flex-col items-center lg:flex-row lg:items-start lg:justify-center"
+          : "min-h-screen items-center justify-center"
+      }`}
+    >
       <style>{`@page { size: letter; margin: ${margin}in; }`}</style>
-      <section className="space-y-3 print:hidden">
-        <h1 className="text-4xl font-[handwriting]">refine your resume!</h1>
+      <section
+        className={`w-full space-y-3 print:hidden ${
+          resume ? "lg:w-80 lg:shrink-0" : "max-w-2xl"
+        }`}
+      >
+        <h1 className="flex items-center gap-2 text-4xl font-[handwriting]">
+          <img
+            src="/icon.png"
+            alt=""
+            aria-hidden="true"
+            className="site-icon site-icon-left"
+          />
+          refine your resume!
+        </h1>
         <input
           className={box}
           placeholder="Your name"
@@ -71,8 +89,7 @@ export default function Home() {
           onChange={(e) => setContact(e.target.value)}
         />
 
-        <label className="block text-lg font-[handwriting]">master document</label>
-        <p></p>
+        <label className="block text-xl mb-0 font-[handwriting]">master document</label>
         <textarea
           className={`${box} h-64`}
           value={masterDoc}
@@ -80,7 +97,7 @@ export default function Home() {
           placeholder="Paste all your experience, projects, skills, courses…"
         />
 
-        <label className="block text-lg font-[handwriting]">job description</label>
+        <label className="block text-xl mb-0 font-[handwriting]">job description</label>
         <textarea
           className={`${box} h-48`}
           value={jobDescription}
@@ -88,21 +105,8 @@ export default function Home() {
           placeholder="Paste the job description…"
         />
 
-        <label className="block text-lg font-[handwriting]">page margin</label>
-        <select
-          className={box}
-          value={margin}
-          onChange={(e) => setMargin(Number(e.target.value))}
-        >
-          {[0.3, 0.4, 0.5, 0.6, 0.75].map((m) => (
-            <option key={m} value={m}>
-              {m} in
-            </option>
-          ))}
-        </select>
-
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             onClick={() => {
               setMasterDoc(SAMPLE_MASTER_DOC);
               setJobDescription(SAMPLE_JOB_DESCRIPTION);
@@ -111,73 +115,21 @@ export default function Home() {
                 "alex@example.com · (555) 123-4567 · github.com/alexrivera",
               );
             }}
-            className="rounded border px-4 py-2"
           >
             Load sample
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => generate("quick")}
             disabled={busy || !ready}
-            className="rounded bg-black px-4 py-2 text-white disabled:opacity-40"
           >
             {mode === "quick" ? "Generating…" : "Quick generate"}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => generate("detailed")}
             disabled={busy || !ready}
-            className="rounded bg-black px-4 py-2 text-white disabled:opacity-40"
           >
             {mode === "detailed" ? "Thinking…" : "Detailed generate (slower)"}
-          </button>
-          {resume && (
-            <aside className="space-y-5 text-sm print:hidden lg:col-start-2 xl:col-start-3 xl:row-start-1">
-              <div>
-                <h2 className="mb-2 font-semibold">Font</h2>
-                <div className="space-y-1">
-                  {(Object.keys(FONTS) as FontKey[]).map((key) => (
-                    <label
-                      key={key}
-                      className="flex cursor-pointer items-center gap-2"
-                    >
-                      <input
-                        type="radio"
-                        name="font"
-                        checked={font === key}
-                        onChange={() => setFont(key)}
-                      />
-                      <span style={{ fontFamily: FONTS[key].css }}>
-                        {FONTS[key].label}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h2 className="mb-2 font-semibold">Bullets</h2>
-                <div className="space-y-1">
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      name="bullet"
-                      checked={bullet === "disc"}
-                      onChange={() => setBullet("disc")}
-                    />
-                    <span>● Dot</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      name="bullet"
-                      checked={bullet === "star"}
-                      onChange={() => setBullet("star")}
-                    />
-                    <span>✦ Star</span>
-                  </label>
-                </div>
-              </div>
-            </aside>
-          )}
+          </Button>
         </div>
         <p className="text-xs text-gray-500">
           Quick reorders your own lines as written. Detailed also rewrites
@@ -186,11 +138,6 @@ export default function Home() {
         </p>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
-        {notice && (
-          <p className="rounded border border-blue-300 bg-blue-50 p-2 text-sm">
-            {notice}
-          </p>
-        )}
         {dropped.length > 0 && (
           <details className="rounded border border-amber-300 bg-amber-50 p-2 text-sm">
             <summary>
@@ -205,25 +152,109 @@ export default function Home() {
           </details>
         )}
       </section>
-      <section>
-        {resume ? (
-          <ScaledPage>
-            <ResumePreview
-              key={`${gen}-${margin}-${font}-${bullet}`}
-              resume={resume}
-              name={name}
-              contact={contact}
-              margin={margin}
-              font={font}
-              bullet={bullet}
-            />
-          </ScaledPage>
-        ) : (
-          <p className="text-sm text-gray-500 print:hidden">
-            Your resume preview will appear here.
-          </p>
-        )}
-      </section>
+      {resume && (
+        <>
+          <section className="resume-panel-in w-full min-w-0 lg:w-[44rem] lg:shrink">
+            <ScaledPage>
+              <ResumePreview
+                key={`${gen}-${margin}-${font}-${bullet}`}
+                resume={resume}
+                name={name}
+                contact={contact}
+                margin={margin}
+                font={font}
+                bullet={bullet}
+              />
+            </ScaledPage>
+          </section>
+          <section className="resume-panel-in w-full space-y-5 text-sm print:hidden lg:w-52 lg:shrink-0">
+            {notice && (
+              <p className="rounded border text-[#9c435c] border-[#db9eb0] bg-[#fcf2f5] p-2 text-sm">
+                {notice}
+              </p>
+            )}
+            <div>
+              <h2 className="flex items-center gap-2 font-[handwriting] text-lg">
+                <img
+                  src="/icon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="site-icon site-icon-right"
+                />
+                page margin
+              </h2>
+              <select
+                className={box}
+                value={margin}
+                onChange={(e) => setMargin(Number(e.target.value))}
+              >
+                {[0.3, 0.4, 0.5, 0.6, 0.75].map((m) => (
+                  <option key={m} value={m}>
+                    {m} in
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <h2 className="font-[handwriting] text-lg mb-0">font</h2>
+              <div className="space-y-1">
+                {(Object.keys(FONTS) as FontKey[]).map((key) => (
+                  <label key={key} className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="radio"
+                      name="font"
+                      checked={font === key}
+                      onChange={() => setFont(key)}
+                    />
+                    <span style={{ fontFamily: FONTS[key].css }}>
+                      {FONTS[key].label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h2 className="font-[handwriting] text-lg">bullets</h2>
+              <div className="space-y-1">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="radio"
+                    name="bullet"
+                    checked={bullet === "disc"}
+                    onChange={() => setBullet("disc")}
+                  />
+                  <span>● Dot</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="radio"
+                    name="bullet"
+                    checked={bullet === "star"}
+                    onChange={() => setBullet("star")}
+                  />
+                  <span>✦ Star</span>
+                </label>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => window.print()}
+              className="w-full"
+            >
+              Save as PDF
+              <img
+                src="/icon.png"
+                alt=""
+                aria-hidden="true"
+                className="site-icon site-icon-right ml-2"
+              />
+            </Button>
+          </section>
+        </>
+      )}
     </main>
   );
 }

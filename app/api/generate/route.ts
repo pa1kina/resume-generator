@@ -152,7 +152,7 @@ export async function POST(req: Request) {
       resume,
       dropped,
       source: "keyword",
-      notice: `AI unavailable (${reasonFor(err)}), so keyword matching was used instead. Your bullets are copied as written and ranked by keyword overlap with the job description.`,
+      notice: `AI unavailable (${reasonFor(err)}), so keyword matching was used instead. The bullets from your resume are ranked by keyword overlap with the job description.`,
     });
   }
 }

@@ -1,6 +1,6 @@
 # Resume Tailor
 
-Feel free to paste an unorganized mess of all of your achievements, all of the projects you've ever done, and any skill of yours you can think of. This tool will organize it for you  
+Feel free to paste an unorganized mess of all of your achievements, all of the projects you've ever done, and any skill of yours you can think of. This tool will organize it for you.
 
 **Live app:** https://pv-resume-refiner.vercel.app/ · **Source code:** https://github.com/pa1kina/resume-generator
 

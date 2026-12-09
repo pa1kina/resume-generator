@@ -3,11 +3,15 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Resume } from "@/lib/schema";
 import { trimOnce } from "@/lib/fit";
+import { FONTS, type BulletKey, type FontKey } from "@/lib/format";
 
 const BASE_PX = 11; // smallest text size
 const MAX_PX = 13; // largest text size when there's room to spare
 
-const edit = { contentEditable: true, suppressContentEditableWarning: true } as const;
+const edit = {
+  contentEditable: true,
+  suppressContentEditableWarning: true,
+} as const;
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
@@ -22,11 +26,15 @@ export default function ResumePreview({
   name,
   contact,
   margin,
+  font,
+  bullet,
 }: {
   resume: Resume;
   name: string;
   contact: string;
   margin: number; // inches
+  font: FontKey;
+  bullet: BulletKey;
 }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -58,16 +66,26 @@ export default function ResumePreview({
     }
   }, [shown, margin]);
 
+  const ulClass = bullet === "star" ? "list-none" : "list-disc pl-5";
+  const liClass =
+    bullet === "star"
+      ? "pl-4 before:-ml-4 before:inline-block before:w-4 before:align-[0.12em] before:text-[0.75em] before:content-['✦']"
+      : "";
+
   return (
     <div
       ref={pageRef}
-      className="resume-page mx-auto min-h-[11in] w-[8.5in] bg-white font-serif text-[11px] leading-snug text-black shadow print:min-h-0 print:w-auto print:shadow-none"
-      style={{ padding: `${margin}in` }}
+      className="resume-page mx-auto min-h-[11in] w-[8.5in] bg-white text-[11px] leading-snug text-black shadow print:min-h-0 print:w-auto print:shadow-none"
+      style={{ padding: `${margin}in`, fontFamily: FONTS[font].css }}
     >
       <div ref={contentRef}>
         <div className="text-center">
-          <div {...edit} className="text-[1.8em] font-bold">{name || "Your Name"}</div>
-          <div {...edit} className="text-[0.9em]">{contact || "email · phone · linkedin · github"}</div>
+          <div {...edit} className="text-[1.8em] font-bold">
+            {name || "Your Name"}
+          </div>
+          <div {...edit} className="text-[0.9em]">
+            {contact || "email · phone · linkedin · github"}
+          </div>
         </div>
 
         {shown.experience.length > 0 && (
@@ -76,12 +94,19 @@ export default function ResumePreview({
             {shown.experience.map((e, i) => (
               <div key={i} className="mb-1.5">
                 <div className="flex justify-between font-semibold">
-                  <span {...edit}>{e.organization} — {e.title}</span>
-                  <span {...edit} className="font-normal">{e.dates}</span>
+                  <span {...edit}>
+                    {e.organization} — {e.title}
+                  </span>
+                  <span {...edit} className="font-normal">
+                    {e.dates}
+                  </span>
                 </div>
-                <ul className="list-disc pl-5">
+                <ul className={ulClass}>
+                  {" "}
                   {e.bullets.map((b, j) => (
-                    <li key={j} {...edit}>{b.text}</li>
+                    <li key={j} {...edit} className={liClass}>
+                      {b.text}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -95,12 +120,18 @@ export default function ResumePreview({
             {shown.projects.map((p, i) => (
               <div key={i} className="mb-1.5">
                 <div {...edit} className="font-semibold">
-                  {p.name}{p.detail && ` | ${p.detail}`}
-                  {p.tech && <span className="font-normal italic"> | {p.tech}</span>}
+                  {p.name}
+                  {p.detail && ` | ${p.detail}`}
+                  {p.tech && (
+                    <span className="font-normal italic"> | {p.tech}</span>
+                  )}
                 </div>
-                <ul className="list-disc pl-5">
+                <ul className={ulClass}>
+                  {" "}
                   {p.bullets.map((b, j) => (
-                    <li key={j} {...edit}>{b.text}</li>
+                    <li key={j} {...edit} className={liClass}>
+                      {b.text}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -113,7 +144,8 @@ export default function ResumePreview({
             <Heading>Skills</Heading>
             {shown.skills.map((g, i) => (
               <div key={i} {...edit}>
-                <span className="font-semibold">{g.category}:</span> {g.items.join(", ")}
+                <span className="font-semibold">{g.category}:</span>{" "}
+                {g.items.join(", ")}
               </div>
             ))}
           </>

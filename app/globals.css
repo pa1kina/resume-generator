@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "handwriting";
+  src: url("/fonts/handwriting-regular-webfont.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #ebebeb;
 }
 
 @theme inline {
@@ -10,12 +17,18 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --text-sm: 1rem; /* Default is 0.875rem (14px) */
+  --text-base: 1.125rem; /* Default is 1rem (16px) */
+  --text-lg: 1.5rem; /* Default is 1.125rem (18px) */
+  --text-xl: 1.75rem; /* Default is 1.25rem (20px) */
+  --text-4xl: 2.5rem; /* Default is 1.25rem (20px) */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #ebebeb;
+    --foreground: #2d2d2d;
+    --foreground2:rgb(92, 92, 92)d;
   }
 }
 
@@ -23,6 +36,69 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.site-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.site-icon-left {
+  transform: rotate(-3deg);
+}
+
+.site-icon-right {
+  transform: rotate(3deg);
+}
+
+.app-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #4e4e4e;
+  border-radius: 0.25rem;
+  background: #4e4e4e;
+  padding: 0.5rem 1rem;
+  color: white;
+  transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.app-button:hover:not(:disabled) {
+  background: transparent;
+  color: #4e4e4e;
+}
+
+.app-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.app-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@keyframes resume-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.resume-panel-in {
+  animation: resume-panel-in 500ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-panel-in {
+    animation: none;
+  }
 }
 
 @media print {

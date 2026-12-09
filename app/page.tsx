@@ -110,9 +110,9 @@ export default function Home() {
             onClick={() => {
               setMasterDoc(SAMPLE_MASTER_DOC);
               setJobDescription(SAMPLE_JOB_DESCRIPTION);
-              setName("Alex Rivera");
+              setName("Palina Volskaya");
               setContact(
-                "alex@example.com · (555) 123-4567 · github.com/alexrivera",
+                "palinavolsk@gmail.com · github.com/pa1kina",
               );
             }}
           >
@@ -179,7 +179,7 @@ export default function Home() {
                   src="/icon.png"
                   alt=""
                   aria-hidden="true"
-                  className="site-icon site-icon-right"
+                  className="site-icon site-icon-left"
                 />
                 page margin
               </h2>

@@ -179,7 +179,7 @@ export default function Home() {
                   src="/icon.png"
                   alt=""
                   aria-hidden="true"
-                  className="site-icon site-icon-right"
+                  className="site-icon site-icon-left"
                 />
                 page margin
               </h2>

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fine-tune My Resume",
+  title: "Resume Refiner",
   description: "Made for Palina's job hunt",
 };
 

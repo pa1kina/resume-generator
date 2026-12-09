@@ -43,10 +43,26 @@ ABSOLUTE RULES:
 6. Include EVERY experience and project entry from the master doc, with up to 5 bullets under each, ordered from most to least relevant to the job. Content that does not match the job still goes last, because real experience should fill the page, but never reword it to make it look like a match.
 7. Skills: include the exact skills from the master doc (including those from course descriptions, per rule 5), with the groups and items most relevant to the job first. If the master doc has little content, return only what it contains, and never pad with invented material.`;
 
-const isEmpty = (r: Resume) =>
-  r.experience.length + r.projects.length === 0;
+const isEmpty = (r: Resume) => r.experience.length + r.projects.length === 0;
+
+const hits = new Map<string, number[]>();
+function tooMany(ip: string, limit = 20, windowMs = 60 * 60 * 1000) {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > limit;
+}
 
 export async function POST(req: Request) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  if (tooMany(ip)) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      { status: 429 },
+    );
+  }
   let body: { masterDoc?: unknown; jobDescription?: unknown; mode?: unknown };
   try {
     body = await req.json();
@@ -127,7 +143,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Couldn't generate a resume. Make sure each job or project starts with a header line like \"Name | Role | Dates\".",
+            'Couldn\'t generate a resume. Make sure each job or project starts with a header line like "Name | Role | Dates".',
         },
         { status: 422 },
       );

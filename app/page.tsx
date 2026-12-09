@@ -112,7 +112,7 @@ export default function Home() {
               setJobDescription(SAMPLE_JOB_DESCRIPTION);
               setName("Palina Volskaya");
               setContact(
-                "palinavolsk@gmail.com · github.com/pa1kina",
+                "github.com/pa1kina",
               );
             }}
           >
